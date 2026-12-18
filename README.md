@@ -2,7 +2,7 @@
 
 Where should facilities open, and how much capacity should each site install before customer demand is known? This project compares three ways to minimize opening, capacity, and expected service costs in Python and Gurobi.
 
-Developed for **IE 3051: Large-Scale and Computational Optimization** at the University of Pittsburgh · Spring 2024 · Assignment 2, Problem 3.
+Developed for **IE 3051: Large-Scale and Computational Optimization** at the University of Pittsburgh · Spring 2024.
 
 [Mathematical formulation](MODEL.md) · [Benchmark results](results/summary.csv) · [Iteration history](results/history.csv)
 
