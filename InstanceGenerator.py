@@ -1,63 +1,45 @@
-import os
+"""Generate independent demand scenarios without replacing the benchmark files."""
+
+from pathlib import Path
+
 import numpy as np
-#%%
+
+
 class instance:
     def __init__(self, J, I, C, P, Omega, f, g, l, d, seed):
-        self.J = J # Number potential sites
-        self.I = I # Number customers
-        self.C = C # Upper bound of capacity
-        self.P = P # Number of facilities to be opened
-        self.Omega = Omega # Number of scenarios
-        self.f = f # Fixed cost of opening a facility at site j
-        self.g = g # Capacity cost per unit at site j
-        self.l = l # Service cost from site j to customer i
-        self.d = d # Demand of customer i under scenario k
+        self.J, self.I, self.C, self.P, self.Omega = J, I, C, P, Omega
+        self.ranges = f, g, l, d
         self.seed = seed
-        
+
     def generator(self):
-        """
-        The function generates random values for the variables f, g, l, and d based on specified ranges
-        and sizes.
-        :return: The `generator` method is returning the instance of the class itself (`self`) after
-        updating the `f`, `g`, `l`, and `d` attributes with new random values based on the specified
-        ranges and sizes.
-        """
-        np.random.seed(self.seed)
-        self.f = dict(enumerate(np.random.randint(self.f[0], self.f[1]+1, size=J), 1))
-        self.g = dict(enumerate(np.random.randint(self.g[0], self.g[1]+1, size=J), 1))
-        self.l = {(i,j): np.random.randint(self.l[0], self.l[1]+1) for i in range(1,I+1) for j in range(1,J+1)}
-        self.d = {(i,k): np.random.randint(self.d[0]*k, self.d[1]*k+1) for i in range(1,I+1) for k in range(1,Omega+1)}
-        self.p = {k: 1/Omega for k in range(1,Omega+1)}
+        rng = np.random.RandomState(self.seed)
+
+        def draw(bounds):
+            return int(rng.randint(bounds[0], bounds[1] + 1))
+
+        sites = range(1, self.J + 1)
+        customers = range(1, self.I + 1)
+        scenarios = range(1, self.Omega + 1)
+        f, g, cost, demand = self.ranges
+        self.f = {j: draw(f) for j in sites}
+        self.g = {j: draw(g) for j in sites}
+        self.l = {(i, j): draw(cost) for i in customers for j in sites}
+        self.d = {(i, k): draw(demand) for i in customers for k in scenarios}
+        self.p = {k: 1 / self.Omega for k in scenarios}
         return self
-        
-    def save_instance(self):
-        # This block of code is creating a text file to save the instance data in a readable format.
-        # Here's a breakdown of what each line is doing:
-        file = open("Instance_%s.txt" % self.Omega, "w")
-        file.write("J = %s\n" % self.J)
-        file.write("I = %s\n" % self.I)
-        file.write("C = %s\n" % self.C)
-        file.write("P = %s\n" % self.P)
-        file.write("Omega = %s\n" % self.Omega)
-        file.write("f = %s\n" % self.f)
-        file.write("g = %s\n" % self.g)
-        file.write("l = %s\n" % self.l)
-        file.write("d = %s\n" % self.d)
-        file.write("p = %s\n" % self.p)
-        file.close()
-#%%
+
+    def save_instance(self, path=None):
+        target = Path(path or f"Instance_{self.Omega}.txt")
+        with target.open("x") as stream:
+            for name in ("J", "I", "C", "P", "Omega", "f", "g", "l", "d", "p"):
+                print(name, "=", getattr(self, name), file=stream)
+        return target
+
+
+def course_instance(n, seed=1):
+    return instance(6, 5, 30, 3, n, (5, 15), (1, 10), (1, 5), (5, 10), seed).generator()
+
+
 if __name__ == "__main__":
-    # Define sets and parameters
-    J = 20 # Number potential sites
-    I = 50 # Number customers
-    C = 1000 # Upper bound of capacity
-    P = 10 # Number of facilities that can be opened
-    Omega = 20 # Number of scenarios
-    f = (5, 15) # Fixed cost of opening a facility at site j
-    g = (1, 10) # Capacity cost per unit at site j
-    l = (1, 5) # Service cost from site j to customer i
-    d = (5, 10) # Demand of customer i under scenario k
-    seed = 1 # Seed for random number generator
-    # Generate an intsance
-    inst = instance(J, I, C, P, Omega, f, g, l, d, seed).generator()
-    inst.save_instance()
+    for n in (20, 100):
+        print(course_instance(n).save_instance(f"Course_{n}.txt"))
