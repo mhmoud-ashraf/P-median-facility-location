@@ -8,11 +8,18 @@ Developed for **IE 3051: Large-Scale and Computational Optimization** at the Uni
 
 ## What changes when we add a cut for each scenario?
 
-On the 100-scenario course instance, multi-cut Benders reached the optimum in **4 iterations** versus **6** for single-cut. The smaller iteration count came with a larger master problem. Multi-cut added 236 constraints, while single-cut added 5. The direct formulation was fastest on this instance in the recorded run.
+Multi-cut Benders converged in fewer iterations, but that did not always make it the fastest method overall. On the 100-scenario course instance, it added **236** cuts versus **5** for single-cut, and the direct MILP was fastest. On the larger saved instance, both Benders variants were faster than the direct MILP in the recorded run.
+
+| Benchmark | Direct MILP | Single-cut | Multi-cut |
+| --- | ---: | ---: | ---: |
+| 100-scenario course instance | **0.133 s** | 0.196 s | 0.171 s |
+| 20-site, 50-customer saved instance | 0.814 s | 0.263 s | **0.250 s** |
+
+These are elapsed times from one run, with Benders continued until its bounds matched within the absolute tolerance. At the assignment’s **0.5% relative gap** target, single-cut and multi-cut took **4 and 3 iterations**, respectively, on the 100-scenario instance. Both took **4 iterations** on the larger saved instance.
 
 ![Relative gap from iteration three onward. Multi-cut closes the gap two iterations earlier on both the 100-scenario course instance and the larger 20-site instance.](results/convergence.svg)
 
-The panels use different vertical scales. Both runs continued past the assignment’s 0.5% threshold to check the final objective against the direct solver.
+The panels use different vertical scales. Both plotted cases continued past the 0.5% threshold to check the final objective against the direct solver.
 
 | Benchmark | Sites | Customers | Scenarios | Common optimum | Single-cut iterations | Multi-cut iterations |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
